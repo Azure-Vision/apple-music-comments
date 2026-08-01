@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apple Music · Aftertone Test</title>
+    <style>
+      *{box-sizing:border-box}body{margin:0;color:#171719;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}.sidebar{position:fixed;inset:0 auto 0 0;width:230px;padding:28px 24px;background:#ececef;border-right:1px solid #d9d9dd}.logo{font-size:20px;font-weight:750;margin-bottom:34px}.nav{display:grid;gap:17px;color:#55555d;font-weight:600;font-size:14px}.nav b{color:#fa2d55}.player{position:fixed;z-index:2;top:0;left:230px;right:0;height:70px;display:grid;grid-template-columns:180px 1fr 190px;align-items:center;padding:0 24px;background:rgba(250,250,252,.9);border-bottom:1px solid #dddde1;backdrop-filter:blur(20px)}.controls{font-size:21px;letter-spacing:12px;color:#555}.lcd{height:50px;display:flex;align-items:center;gap:10px;max-width:520px;margin:auto;padding:5px 12px;background:#eeeef1;border-radius:6px}.cover{width:40px;height:40px;border-radius:5px;background:linear-gradient(145deg,#ff7891,#7b1730)}.lcd strong,.lcd span{display:block}.lcd strong{font-size:12px}.lcd span{margin-top:2px;color:#777;font-size:10px}.progress{height:3px;margin-top:6px;background:linear-gradient(90deg,#fa2d55 42%,#d2d2d6 42%)}main{margin-left:230px;padding:114px 58px 80px}.hero{display:flex;gap:30px;align-items:end}.album{width:220px;height:220px;border-radius:10px;background:radial-gradient(circle at 50% 42%,#ffd2df 0 4%,#b72d54 5% 16%,#240f26 17% 39%,#f0b5c8 40% 58%,#36132b 59%);box-shadow:0 18px 36px #3e16382a}.eyebrow{color:#e92854;font-size:11px;font-weight:800}.copy h1{margin:8px 0 4px;font:700 44px Georgia,serif}.copy p{color:#666}.tracks{max-width:850px;margin-top:42px}.track{display:grid;grid-template-columns:40px 1fr 60px;padding:13px 12px;border-bottom:1px solid #dddde1;font-size:13px}.track.active{color:#e92854}.time{color:#888;text-align:right}
+    </style>
+    <script>
+      (() => {
+        const storageKey = "__aftertone_test_storage__";
+        const now = Date.now();
+        if (!localStorage.getItem(storageKey)) {
+          localStorage.setItem(storageKey, JSON.stringify({
+            "aftertone.v1": {
+              open: true,
+              sort: "hot",
+              stampEnabled: true,
+              profile: { nickname: "午夜唱片店" },
+              threads: {
+                "apple:6763656871": {
+                  track: { key: "apple:6763656871", title: "kiss me", artist: "Ariana Grande", album: "petal" },
+                  comments: [
+                    { id: "demo_1", author: "玻璃海岸", text: "前奏像凌晨四点还亮着的一扇窗。", time: 12, createdAt: now - 820000, likes: 24, liked: false, localAuthor: false, parentId: null },
+                    { id: "demo_2", author: "北纬三十七度", text: "唱到这里，整首歌才真正打开。", time: 42, createdAt: now - 360000, likes: 11, liked: true, localAuthor: false, parentId: null },
+                    { id: "demo_3", author: "午夜唱片店", text: "像把一封没寄出的信折进了和声里。", time: null, createdAt: now - 120000, likes: 3, liked: false, localAuthor: true, parentId: null },
+                    { id: "demo_4", author: "南方来信", text: "这个比喻太准了。", time: null, createdAt: now - 60000, likes: 1, liked: false, localAuthor: false, parentId: "demo_3", replyToName: "午夜唱片店" }
+                  ]
+                }
+              }
+            }
+          }));
+        }
+        const neteaseSong = {
+          id: "40188654", name: "天使のくれた奇跡", aliases: [],
+          artists: [{ name: "リベラ", aliases: ["libera"] }],
+          album: "天使のくれた奇跡", duration: 325774,
+          url: "https://music.163.com/#/song?id=40188654"
+        };
+        const realComments = [
+          { id: "5623837879", author: "Leave_之後", avatar: "https://p1.music.126.net/avatar-one.jpg", content: "看到评论区有人用在婚礼上...或许大概我是说可能这是众人为逝去的教徒做弥撒时诵的(我的意思是请后来人审慎些，尤其是宗教相关曲目)", time: 1648544143092, timeLabel: "2022-03-29", likedCount: 122, location: "", parentCommentId: "0", replyTo: null },
+          { id: "5361685616", author: "言福wishes", avatar: "https://p2.music.126.net/avatar-two.jpg", content: "这曲子比想象中的难唱多了【哭泣】\n我从合唱团里攒了几个人准备上专场唱，这曲子真的是，低的地方刚好在腹部最无力的地方，高的地方在开嗓之后都难唱上去。", time: 1626273006201, timeLabel: "2021-07-14", likedCount: 100, location: "", parentCommentId: "0", replyTo: null },
+          { id: "6098913295", author: "澄晨曦兮", avatar: "https://p3.music.126.net/avatar-three.jpg", content: "都可以。天主教赞歌不会很忌讳场合，婚姻是超越死亡的爱，死亡是尘世旅途的终结。", time: 1713802159158, timeLabel: "2024-04-23", likedCount: 83, location: "福建", parentCommentId: "5623837879", replyTo: { author: "Leave_之後", content: "看到评论区有人用在婚礼上...", commentId: "5623837879" } }
+        ];
+        const firstPageComments = [
+          ...realComments,
+          ...Array.from({ length: 14 }, (_, index) => ({
+            id: `page-one-${index}`,
+            author: `真实听众 ${index + 1}`,
+            avatar: `https://p1.music.126.net/page-one-${index}.jpg`,
+            content: `第一页真实评论 ${index + 1}`,
+            time: now - index * 1000,
+            timeLabel: "刚刚",
+            likedCount: 40 - index,
+            location: "",
+            parentCommentId: "0",
+            replyTo: null
+          }))
+        ];
+        const secondPageComments = Array.from({ length: 5 }, (_, index) => ({
+          id: `page-two-${index}`,
+          author: `更多听众 ${index + 1}`,
+          avatar: `https://p2.music.126.net/page-two-${index}.jpg`,
+          content: `滚动后加载的真实评论 ${index + 1}`,
+          time: now - 100000 - index * 1000,
+          timeLabel: "刚刚",
+          likedCount: 10 - index,
+          location: "",
+          parentCommentId: "0",
+          replyTo: null
+        }));
+        const avatarDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+        window.chrome = {
+          runtime: {
+            lastError: null,
+            getURL: (path) => new URL(`../${path}`, location.href).href,
+            sendMessage(message, callback) {
+              setTimeout(() => {
+                if (message.type === "netease.search") callback({ ok: true, songs: [neteaseSong] });
+                if (message.type === "netease.comments") {
+                  const firstPage = Number(message.offset || 0) === 0;
+                  callback({
+                    ok: true,
+                    total: 198,
+                    more: firstPage,
+                    hotComments: firstPage ? realComments : [],
+                    comments: firstPage ? firstPageComments : secondPageComments
+                  });
+                }
+                if (message.type === "netease.avatar") callback({ ok: true, dataUrl: avatarDataUrl });
+              }, 250);
+            }
+          },
+          storage: { local: {
+            get(key, callback) { const all = JSON.parse(localStorage.getItem(storageKey) || "{}"); callback({ [key]: all[key] }); },
+            set(value, callback) { const all = JSON.parse(localStorage.getItem(storageKey) || "{}"); Object.assign(all, value); localStorage.setItem(storageKey, JSON.stringify(all)); callback?.(); }
+          }}
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <aside class="sidebar"><div class="logo"> Music</div><div class="nav"><span>⌕　搜索</span><span>⌂　主页</span><b>✦　新内容</b><span>◉　广播</span></div></aside>
+    <div class="player" data-testid="player-bar" aria-label="Music controls">
+      <div class="controls">‹　▶　›</div>
+      <div class="lcd" data-testid="player-lcd">
+        <div class="cover" data-testid="player-lcd-artwork"><img alt="" hidden></div>
+        <div data-testid="lcd-metadata">
+          <div data-testid="marquee-text-container"><span data-testid="marquee-text-item">天使のくれた奇跡</span><span data-testid="marquee-text-item" hidden>天使のくれた奇跡</span></div>
+          <div data-testid="marquee-text-container"><button>Libera</button> — <button>天使のくれた奇跡</button></div>
+          <div class="progress" data-testid="player-progress"></div>
+        </div>
+      </div>
+      <div style="text-align:right;color:#777">♬　⋯</div>
+    </div>
+    <main>
+      <section class="hero"><div class="album"></div><div class="copy"><div class="eyebrow">SINGLE · 2015</div><h1>天使のくれた奇跡</h1><p>Libera</p><button style="border:0;border-radius:9px;padding:9px 18px;color:white;background:#fa2d55">▶ 播放</button></div></section>
+      <section class="tracks">
+        <div class="track active is-playing" data-testid="track-list-item"><span>1</span><a href="https://music.apple.com/us/song/angels-miracle/1912345678">天使のくれた奇跡</a><span class="time">5:25</span><i class="playing" data-testid="playback-bars"></i></div>
+        <div class="track"><span>2</span><span>hate that i made you love me</span><span class="time">3:17</span></div>
+        <div class="track"><span>3</span><span>petal</span><span class="time">3:04</span></div>
+        <div class="track"><span>4</span><span>stay</span><span class="time">2:28</span></div>
+      </section>
+    </main>
+    <audio></audio>
+    <script src="../vendor/opencc-t2cn.js"></script>
+    <script src="../content.js"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apple Music评论区</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5.6l10-2.1v12.1"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="15.6" r="3"/></svg>
+        </div>
+        <div><h1>Apple Music评论区</h1><p>网易云真实评论</p></div>
+        <span class="status"><i></i> 实时</span>
+      </header>
+      <section class="stats">
+        <div><strong id="track-count">0</strong><span>首已匹配</span></div>
+        <div><strong id="comment-count">LIVE</strong><span>网易云源</span></div>
+      </section>
+      <p class="note">真实评论从网易云公开接口按需读取；插件不会伪造评论，也不会写入网易云账号。</p>
+      <button id="open-music">
+        <span>打开 Apple Music</span>
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
+      </button>
+      <footer>APPLE MUSIC评论区 · 0.7.0</footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

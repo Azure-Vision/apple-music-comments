@@ -1,0 +1,167 @@
+:root {
+  color-scheme: dark;
+  font-family: "Avenir Next", Avenir, "PingFang SC", sans-serif;
+  background: #101012;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 326px;
+  margin: 0;
+  color: #f6f5f3;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 55, 95, 0.19), transparent 35%),
+    #101012;
+}
+
+main { padding: 18px; }
+
+header {
+  display: grid;
+  grid-template-columns: 39px 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.mark {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #ff375f;
+  border-radius: 13px 13px 13px 5px;
+  box-shadow: 0 9px 22px rgba(255, 55, 95, 0.26);
+}
+
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+h1 { margin: 0; font-size: 16px; letter-spacing: 0.04em; }
+header p { margin: 2px 0 0; color: rgba(255,255,255,.42); font-size: 9px; }
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255,255,255,.42);
+  font-size: 8px;
+}
+
+.status i {
+  width: 5px;
+  height: 5px;
+  background: #4ee58b;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(78,229,139,.7);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 20px 0 10px;
+}
+
+.stats div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 12px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 13px;
+}
+
+.stats strong { font-family: "Iowan Old Style", Georgia, serif; font-size: 23px; }
+.stats span { color: rgba(255,255,255,.38); font-size: 9px; }
+
+.note {
+  margin: 0 1px 14px;
+  color: rgba(255,255,255,.34);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+#open-music {
+  width: 100%;
+  height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 13px 0 15px;
+  color: white;
+  background: #ff375f;
+  border: 0;
+  border-radius: 12px 12px 12px 5px;
+  font: 700 11px "Avenir Next", Avenir, sans-serif;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+#open-music:hover { background: #ff5a78; transform: translateY(-1px); }
+#open-music svg { width: 14px; height: 14px; }
+
+footer {
+  margin-top: 13px;
+  color: rgba(255,255,255,.2);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-align: center;
+}
+
+/* Match Apple Music's light popover treatment. */
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  background: #f7f7f9;
+}
+
+body {
+  color: #1d1d1f;
+  background: linear-gradient(180deg, #ffffff, #f7f7f9);
+}
+
+.mark {
+  background: linear-gradient(180deg, #ff526d, #fa233b);
+  border-radius: 10px;
+  box-shadow: 0 5px 14px rgba(250, 35, 59, 0.22);
+}
+
+h1 { letter-spacing: -0.02em; }
+header p,
+.status,
+.stats span,
+.note { color: #86868b; }
+
+.stats div {
+  background: white;
+  border-color: rgba(0, 0, 0, 0.08);
+  border-radius: 11px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.025);
+}
+
+.stats strong {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  font-weight: 700;
+}
+
+#open-music {
+  background: #fa233b;
+  border-radius: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  box-shadow: 0 4px 12px rgba(250, 35, 59, 0.2);
+}
+
+#open-music:hover { background: #ff375f; }
+
+footer { color: #aeaeb2; }

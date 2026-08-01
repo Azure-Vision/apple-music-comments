@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aftertone 本地化匹配测试</title>
+    <style>
+      body{margin:0;padding:80px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f5f5f7}.card{width:320px;padding:18px;background:#fff;border-radius:16px}.card img{width:280px;border-radius:12px}.player{position:fixed;inset:0 0 auto;height:58px;background:white}.player img{width:40px;height:40px}
+    </style>
+    <script>
+      window.__aftertoneQueries = [];
+      window.chrome = {
+        runtime: {
+          lastError: null,
+          getURL: (path) => new URL(`../${path}`, location.href).href,
+          sendMessage(message, callback) {
+            if (message.type === "netease.search") {
+              window.__aftertoneQueries.push(message.query);
+              const correct = { id:"2086092043", name:"别让我担心", aliases:[], artists:[{name:"多多poi",aliases:[]}], album:"别让我担心", duration:249066, url:"https://music.163.com/#/song?id=2086092043" };
+              const wrong = { id:"1453024328", name:"Don't Make Me Worry", aliases:[], artists:[{name:"David O'Dowda",aliases:[]}], album:"The World Retreats", duration:177500, url:"https://music.163.com/#/song?id=1453024328" };
+              setTimeout(() => callback({ok:true,songs:message.query.startsWith("别让我担心")?[correct,wrong]:[wrong]}), 20);
+              return;
+            }
+            if (message.type === "netease.comments") {
+              setTimeout(() => callback({ok:true,total:1,more:false,hotComments:[],comments:[{id:"ok",author:"真实用户",avatar:"",content:message.songId === "2086092043" ? "正确简体匹配" : "错误英文匹配",time:Date.now(),timeLabel:"刚刚",likedCount:1,location:"",parentCommentId:"0",replyTo:null}]}), 20);
+              return;
+            }
+            if (message.type === "netease.avatar") callback({ok:true,dataUrl:""});
+          }
+        },
+        storage:{local:{get(_key,callback){callback({});},set(_value,callback){callback?.();}}}
+      };
+    </script>
+  </head>
+  <body>
+    <div class="player" data-testid="player-lcd">
+      <div data-testid="player-lcd-artwork"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/3e/7d/99/3e7d9976-3e48-6133-6da0-945656cacbe0/193017129809.jpg/80x80bb-60.jpg" alt=""></div>
+      <div data-testid="lcd-metadata">
+        <div data-testid="marquee-text-container"><span data-testid="marquee-text-item">Don't Make Me Worry</span></div>
+        <div data-testid="marquee-text-container"><button>DuoDuo</button><button>Don't Make Me Worry - Single</button></div>
+      </div>
+    </div>
+    <main>
+      <article class="card" data-testid="grid-item">
+        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/3e/7d/99/3e7d9976-3e48-6133-6da0-945656cacbe0/193017129809.jpg/416x416bb.webp" alt="">
+        <h3 aria-label="别让我担心 - Single, DuoDuo">别让我担心 - Single</h3>
+        <a href="https://music.apple.com/us/album/%E5%88%A5%E8%AE%93%E6%88%91%E6%93%94%E5%BF%83-single/1711331829">Don't Make Me Worry - Single</a>
+        <p>DuoDuo</p>
+      </article>
+      <div class="is-playing" data-testid="track-list-item"><a href="https://music.apple.com/us/song/dont-make-me-worry/1711331830">Don't Make Me Worry</a><i class="playing" data-testid="playback-bars"></i></div>
+    </main>
+    <audio id="audio"></audio>
+    <script>Object.defineProperty(document.querySelector("audio"), "duration", {value:249.066});</script>
+    <script src="../vendor/opencc-t2cn.js"></script>
+    <script src="../content.js"></script>
+  </body>
+</html>
