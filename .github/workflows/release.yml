@@ -1,0 +1,30 @@
+name: Release extension
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build Chrome package
+        run: |
+          mkdir -p dist
+          zip -r dist/apple-music-comments-v0.7.0.zip \
+            manifest.json background.js content.js panel.css \
+            popup.html popup.css popup.js icons vendor LICENSE PRIVACY.md
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.7.0 \
+            dist/apple-music-comments-v0.7.0.zip \
+            --title "Apple Music评论区 v0.7.0" \
+            --notes $'首个公开版本。\n\n- 在 Apple Music 网页版中显示网易云音乐真实评论\n- 自动选择最佳匹配，并允许切换候选歌曲\n- 显示真实用户头像\n- 支持热门/最新评论与滚动加载更多\n- 中文歌名优先匹配，繁体自动转简体\n- 白色原生风格界面\n\n安装方式：下载 ZIP，解压后在 Chrome 扩展程序页面以“加载已解压的扩展程序”安装。'
