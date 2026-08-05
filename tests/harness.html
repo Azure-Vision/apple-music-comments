@@ -77,6 +77,7 @@
             getURL: (path) => new URL(`../${path}`, location.href).href,
             sendMessage(message, callback) {
               setTimeout(() => {
+                if (message.type === "apple.localized") callback({ ok: true, titleAliases: [], albumAliases: [], artistAliases: [] });
                 if (message.type === "netease.search") callback({ ok: true, songs: [neteaseSong] });
                 if (message.type === "netease.comments") {
                   const firstPage = Number(message.offset || 0) === 0;

@@ -6,7 +6,7 @@
 
   const STORAGE_KEY = "aftertone.v1";
   const POLL_INTERVAL = 900;
-  const MATCHER_VERSION = 2;
+  const MATCHER_VERSION = 3;
   const rootId = "aftertone-extension-root";
 
   const state = {
@@ -238,8 +238,16 @@
   }
 
   function songIdFromUrl(url = "") {
-    const match = String(url).match(/\/song\/[^/?#]+\/(\d+)/i);
-    return match?.[1] || "";
+    try {
+      const parsed = new URL(String(url || ""), location.href);
+      const queryId = parsed.searchParams.get("i");
+      if (/^\d+$/.test(queryId || "")) return queryId;
+      const match = parsed.pathname.match(/\/song\/[^/?#]+\/(\d+)/i);
+      return match?.[1] || "";
+    } catch {
+      const match = String(url).match(/\/song\/[^/?#]+\/(\d+)/i);
+      return match?.[1] || "";
+    }
   }
 
   function captureTrack() {
@@ -266,8 +274,8 @@
       const bars = row.querySelector('[data-testid="playback-bars"]');
       return bars && (bars.classList.contains("playing") || row.classList.contains("is-playing"));
     });
-    const songLink = playingRow?.querySelector('a[href*="/song/"]');
-    const songUrl = songLink?.href || (/\/song\//i.test(location.pathname) ? location.href : "");
+    const songLink = playingRow?.querySelector('a[href*="/song/"], a[href*="?i="]');
+    const songUrl = songLink?.href || (songIdFromUrl(location.href) ? location.href : "");
     const appleSongId = songIdFromUrl(songUrl);
     const audio = document.querySelector("audio");
     const artwork = player.querySelector('[data-testid="player-lcd-artwork"] img, img')?.currentSrc ||
@@ -284,6 +292,7 @@
       album,
       titleAliases: localizedAliases.titleAliases,
       albumAliases: localizedAliases.albumAliases,
+      artistAliases: [],
       artwork,
       url: songUrl,
       currentTime: Number.isFinite(audio?.currentTime) ? audio.currentTime : 0,
@@ -330,6 +339,32 @@
         reject(error);
       }
     });
+  }
+
+  async function enrichTrackWithAppleMetadata(track) {
+    if (!track?.appleSongId) return track;
+    try {
+      const response = await runtimeMessage({ type: "apple.localized", trackId: track.appleSongId });
+      if (!response?.ok) return track;
+      track.titleAliases = uniqueCleanTexts([
+        ...(response.titleAliases || []).map(toSimplifiedChinese),
+        ...(track.titleAliases || []),
+        ...(response.titleAliases || [])
+      ]);
+      track.albumAliases = uniqueCleanTexts([
+        ...(response.albumAliases || []).map(toSimplifiedChinese),
+        ...(track.albumAliases || []),
+        ...(response.albumAliases || [])
+      ]);
+      track.artistAliases = uniqueCleanTexts([
+        ...(response.artistAliases || []).map(toSimplifiedChinese),
+        ...(track.artistAliases || []),
+        ...(response.artistAliases || [])
+      ]);
+    } catch {
+      // Regional Apple metadata is an optional matching signal.
+    }
+    return track;
   }
 
   function cacheAvatar(url, dataUrl) {
@@ -396,6 +431,17 @@
       .trim();
   }
 
+  function stripTitleQualifier(value = "") {
+    return cleanText(value)
+      .replace(/\s*[\[(（【][^\])）】]{1,120}[\])）】]\s*$/u, "")
+      .replace(/\s*[-–—]\s*(?:instrumental|伴奏|纯音乐|純音樂|karaoke)\s*$/iu, "")
+      .trim();
+  }
+
+  function titleVariants(values = []) {
+    return uniqueCleanTexts(values.flatMap((value) => [value, stripTitleQualifier(value)]));
+  }
+
   function textSimilarity(left, right) {
     const a = matchText(left);
     const b = matchText(right);
@@ -410,12 +456,13 @@
   }
 
   function scoreNeteaseSong(song, track) {
-    const titleNames = [song.name, ...(song.aliases || [])];
+    const titleNames = titleVariants([song.name, ...(song.aliases || [])]);
     const artistNames = (song.artists || []).flatMap((artist) => [artist.name, ...(artist.aliases || [])]);
-    const trackTitles = uniqueCleanTexts([track.title, ...(track.titleAliases || [])]);
+    const trackTitles = titleVariants([track.title, ...(track.titleAliases || [])]);
+    const trackArtists = uniqueCleanTexts([track.artist, ...(track.artistAliases || [])]);
     const trackAlbums = uniqueCleanTexts([track.album, ...(track.albumAliases || [])]);
     const titleScore = Math.max(0, ...trackTitles.flatMap((source) => titleNames.map((name) => textSimilarity(source, name))));
-    const artistScore = Math.max(0, ...artistNames.map((name) => textSimilarity(track.artist, name)));
+    const artistScore = Math.max(0, ...trackArtists.flatMap((source) => artistNames.map((name) => textSimilarity(source, name))));
     const albumScore = Math.max(0, ...trackAlbums.map((name) => textSimilarity(name, song.album)));
     const sourceDuration = Number(track.duration || 0);
     const targetDuration = Number(song.duration || 0) / 1000;
@@ -428,12 +475,16 @@
   }
 
   function searchQueriesForTrack(track) {
-    const titles = uniqueCleanTexts([...(track.titleAliases || []), track.title]);
+    const titles = titleVariants([...(track.titleAliases || []), track.title]);
     const simplifiedChinese = titles
       .map(toSimplifiedChinese)
       .filter(hasHan);
     const orderedTitles = uniqueCleanTexts([...simplifiedChinese, track.title, ...titles]);
-    return orderedTitles.slice(0, 3).map((name) => cleanText(`${name} ${track.artist}`));
+    const localizedArtists = uniqueCleanTexts([...(track.artistAliases || []), track.artist])
+      .map(toSimplifiedChinese)
+      .filter(hasHan);
+    const searchArtist = localizedArtists[0] || track.artist;
+    return orderedTitles.slice(0, 3).map((name) => cleanText(`${name} ${searchArtist}`));
   }
 
   function trackSignature(track) {
@@ -543,6 +594,8 @@
   async function findNeteaseSong(track, { forceChoice = false } = {}) {
     if (!track) return;
     const requestTrackKey = track.key;
+    await enrichTrackWithAppleMetadata(track);
+    if (state.track?.key !== requestTrackKey) return;
     let savedMapping = state.neteaseMappings[track.key];
     if (savedMapping && !savedMapping.confirmed && savedMapping.matcherVersion !== MATCHER_VERSION) {
       delete state.neteaseMappings[track.key];
@@ -606,7 +659,7 @@
         .sort((a, b) => b.score - a.score);
       const top = candidates[0];
 
-      if (!forceChoice && top) {
+      if (!forceChoice && top && top.score >= 0.72) {
         state.neteaseMappings[track.key] = mappingForTrack(top, track, false);
         scheduleSave();
         await fetchNeteaseComments(state.neteaseMappings[track.key], { preserveLoading: true });

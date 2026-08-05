@@ -1,7 +1,9 @@
 "use strict";
 
 const NETEASE_ORIGIN = "https://music.163.com";
+const ITUNES_ORIGIN = "https://itunes.apple.com";
 const avatarCache = new Map();
+const appleMetadataCache = new Map();
 
 function asHttps(url = "") {
   return String(url).replace(/^http:\/\//i, "https://");
@@ -69,6 +71,64 @@ async function searchSongs(query) {
   return (data.result?.songs || []).map(normalizeSong).filter((song) => song.id);
 }
 
+function uniqueTexts(values = []) {
+  return [...new Set(values.map((value) => String(value || "").replace(/\s+/g, " ").trim()).filter(Boolean))];
+}
+
+function artistNameVariants(value = "") {
+  const name = String(value || "").replace(/\s+/g, " ").trim();
+  if (!name) return [];
+  return uniqueTexts([
+    name,
+    ...name.split(/\s*(?:,|，|&|＆|、|\/|\b(?:feat|ft|featuring)\.?\b)\s*/iu)
+  ]);
+}
+
+async function lookupAppleLocalizedMetadata(trackId) {
+  const id = String(trackId || "");
+  if (!/^\d+$/.test(id)) throw new Error("无效的 Apple Music 歌曲 ID");
+  if (appleMetadataCache.has(id)) return appleMetadataCache.get(id);
+
+  const request = (async () => {
+    const entries = [];
+    for (const country of ["cn", "hk", "tw"]) {
+      const url = new URL(`${ITUNES_ORIGIN}/lookup`);
+      url.searchParams.set("id", id);
+      url.searchParams.set("country", country);
+      url.searchParams.set("entity", "song");
+      try {
+        const response = await fetch(url.href, {
+          method: "GET",
+          cache: "force-cache",
+          credentials: "omit",
+          headers: { "Accept": "application/json" }
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        const song = (data.results || []).find((item) => String(item.trackId || "") === id && item.kind === "song");
+        if (song) entries.push(song);
+        if (song && /\p{Script=Han}/u.test(`${song.trackName || ""}${song.artistName || ""}`)) break;
+      } catch {
+        // A missing regional listing should not block the normal NetEase search.
+      }
+    }
+
+    return {
+      titleAliases: uniqueTexts(entries.flatMap((song) => [song.trackName, song.trackCensoredName])),
+      albumAliases: uniqueTexts(entries.flatMap((song) => [song.collectionName, song.collectionCensoredName])),
+      artistAliases: uniqueTexts(entries.flatMap((song) => artistNameVariants(song.artistName)))
+    };
+  })();
+
+  appleMetadataCache.set(id, request);
+  try {
+    return await request;
+  } catch (error) {
+    appleMetadataCache.delete(id);
+    throw error;
+  }
+}
+
 async function getComments(songId, offset = 0, limit = 20) {
   if (!/^\d+$/.test(String(songId))) throw new Error("无效的网易云歌曲 ID");
   const safeOffset = Math.max(0, Math.floor(Number(offset) || 0));
@@ -120,7 +180,7 @@ async function getAvatarData(rawUrl) {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (!message || !["netease.search", "netease.comments", "netease.avatar"].includes(message.type)) return false;
+  if (!message || !["apple.localized", "netease.search", "netease.comments", "netease.avatar"].includes(message.type)) return false;
 
   (async () => {
     try {
@@ -128,6 +188,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         const query = String(message.query || "").trim().slice(0, 160);
         if (!query) throw new Error("缺少搜索词");
         sendResponse({ ok: true, songs: await searchSongs(query) });
+        return;
+      }
+      if (message.type === "apple.localized") {
+        sendResponse({ ok: true, ...(await lookupAppleLocalizedMetadata(message.trackId)) });
         return;
       }
       if (message.type === "netease.avatar") {

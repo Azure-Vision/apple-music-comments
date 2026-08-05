@@ -14,6 +14,10 @@
           lastError: null,
           getURL: (path) => new URL(`../${path}`, location.href).href,
           sendMessage(message, callback) {
+            if (message.type === "apple.localized") {
+              setTimeout(() => callback({ok:true,titleAliases:[],albumAliases:[],artistAliases:[]}), 5);
+              return;
+            }
             if (message.type === "netease.search") {
               window.__aftertoneQueries.push(message.query);
               const correct = { id:"2086092043", name:"别让我担心", aliases:[], artists:[{name:"多多poi",aliases:[]}], album:"别让我担心", duration:249066, url:"https://music.163.com/#/song?id=2086092043" };

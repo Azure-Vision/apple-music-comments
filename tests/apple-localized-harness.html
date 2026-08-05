@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apple 中国区元数据匹配测试</title>
+    <style>
+      body{margin:0;padding:80px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f5f5f7}.player{position:fixed;inset:0 0 auto;height:58px;background:white}.player img{width:40px;height:40px}.result{padding:24px;background:#fff;border-radius:18px;max-width:560px}
+    </style>
+    <script>
+      window.__aftertoneQueries = [];
+      window.__selectedSongId = "";
+      window.chrome = {
+        runtime: {
+          lastError: null,
+          getURL: (path) => new URL(`../${path}`, location.href).href,
+          sendMessage(message, callback) {
+            if (message.type === "apple.localized") {
+              setTimeout(() => callback({
+                ok: true,
+                titleAliases: ["我不曾忘记 (游戏《原神》2023新春会同人曲)"],
+                albumAliases: ["我不曾忘记 (游戏《原神》2023新春会同人曲) - Single"],
+                artistAliases: ["花玲, 张安琪 & 沐霏", "花玲", "张安琪", "沐霏"]
+              }), 10);
+              return;
+            }
+            if (message.type === "netease.search") {
+              window.__aftertoneQueries.push(message.query);
+              const correct = {
+                id: "2014336709",
+                name: "我不曾忘记",
+                aliases: ["游戏《原神》2023新春会同人曲"],
+                artists: [{name:"花玲",aliases:[]},{name:"张安琪",aliases:[]},{name:"沐霏",aliases:[]}],
+                album: "我不曾忘记",
+                duration: 230514,
+                url: "https://music.163.com/#/song?id=2014336709"
+              };
+              const wrong = {
+                id: "448917252",
+                name: "I've Never Forgotten You",
+                aliases: [],
+                artists: [{name:"Charles Segal",aliases:[]}],
+                album: "Chasing Clouds",
+                duration: 267000,
+                url: "https://music.163.com/#/song?id=448917252"
+              };
+              const songs = message.query.startsWith("我不曾忘记") ? [correct, wrong] : [wrong];
+              setTimeout(() => callback({ok:true,songs}), 10);
+              return;
+            }
+            if (message.type === "netease.comments") {
+              window.__selectedSongId = String(message.songId);
+              setTimeout(() => callback({
+                ok:true,
+                total:1,
+                more:false,
+                hotComments:[],
+                comments:[{
+                  id:"localized-ok",
+                  author:"网易云用户",
+                  avatar:"",
+                  content:message.songId === "2014336709" ? "正确匹配：我不曾忘记" : "错误匹配",
+                  time:Date.now(),
+                  timeLabel:"刚刚",
+                  likedCount:1,
+                  location:"",
+                  parentCommentId:"0",
+                  replyTo:null
+                }]
+              }), 10);
+              return;
+            }
+            if (message.type === "netease.avatar") callback({ok:true,dataUrl:""});
+          }
+        },
+        storage:{local:{get(_key,callback){callback({});},set(_value,callback){callback?.();}}}
+      };
+    </script>
+  </head>
+  <body>
+    <div class="player" data-testid="player-lcd">
+      <div data-testid="player-lcd-artwork"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4b/ad/0e/4bad0ee9-0c07-25ec-d11b-c6a861b03341/80x80bb.jpg" alt=""></div>
+      <div data-testid="lcd-metadata">
+        <div data-testid="marquee-text-container"><span data-testid="marquee-text-item">I've Never Forgotten (Genshin Fansong)</span></div>
+        <div data-testid="marquee-text-container"><button>Hua Ling</button><button>I've Never Forgotten (Genshin Fansong) - Single</button></div>
+      </div>
+    </div>
+    <main>
+      <div class="result">
+        <h1>英文 Apple Music 页面</h1>
+        <p>页面 DOM 不包含中文标题；插件必须通过 Apple 中国区元数据找到“我不曾忘记”。</p>
+      </div>
+      <div class="is-playing" data-testid="track-list-item">
+        <a href="https://music.apple.com/us/album/ive-never-forgotten-genshin-fansong/1670585779?i=1670585780">I've Never Forgotten (Genshin Fansong)</a>
+        <i class="playing" data-testid="playback-bars"></i>
+      </div>
+    </main>
+    <audio></audio>
+    <script>Object.defineProperty(document.querySelector("audio"), "duration", {value:230.514});</script>
+    <script src="../vendor/opencc-t2cn.js"></script>
+    <script src="../content.js"></script>
+  </body>
+</html>
